@@ -1,7 +1,6 @@
 ---
 description: "Show or update project memory: PROGRESS.md (briefing) + PROGRESS-FULL.md (history)"
-agent: build
-subtask: false
+subagent: false
 ---
 Project memory is TWO files:
 - `.opencode/PROGRESS.md` — the briefing. Auto-loaded every session, hard cap 80 lines.

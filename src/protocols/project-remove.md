@@ -1,25 +1,23 @@
 ---
 description: "Disable one plugin / MCP server / skill in THIS project (/project-remove <name>)"
-agent: build
-subtask: false
+subagent: false
 ---
 Disable exactly ONE capability in the CURRENT project. Never touch the global config — a
 project cannot lift a global deny, so removal is always done project-locally.
 
-0. ALWAYS-ON GUARD: `opencode-mem`, `opencode-swarm` and `@tarquinen/opencode-dcp` are the
-   persistent baseline of every project. If `$ARGUMENTS` names any of them, refuse by default and
-   explain what is lost (`opencode-mem` = cross-session memory, `opencode-swarm` =
-   agents/orchestration, `@tarquinen/opencode-dcp` = context compression, so long sessions start
-   losing detail). Only proceed if the user has explicitly insisted in this conversation, and say
-   so in the report.
+0. ALWAYS-ON GUARD: `opencode-mem` and `@tarquinen/opencode-dcp` are the persistent baseline of
+   every project. If `$ARGUMENTS` names either, refuse by default and explain what is lost
+   (`opencode-mem` = cross-session memory, `@tarquinen/opencode-dcp` = context compression, so
+   long sessions start losing detail). Only proceed if the user has explicitly insisted in this
+   conversation, and say so in the report. `opencode-swarm` is NOT part of the baseline: it was
+   removed on 2026-11-23 and must never be re-added, so removing it is always allowed.
 
 1. Locate the project config: `.opencode/opencode.jsonc`, else `.opencode/opencode.json`,
    else `opencode.jsonc`, else `opencode.json`. If none exists, say the project is not
    configured and offer `/project_new`; stop.
 2. Resolve `$ARGUMENTS` to its category and resource string:
    - plugins: absolute path exactly as written (forward slashes) for directory plugins, or the
-     unversioned npm name (`opencode-mem`, `@tarquinen/opencode-dcp`, `opencode-swarm`,
-     `opencode-parser`)
+     unversioned npm name (`opencode-mem`, `@tarquinen/opencode-dcp`, `opencode-parser`)
    - MCP servers: the server name (`rea`, `kitesurf`, ...)
    - skills: the skill ID (directory name under the global `skills/`)
    If the name is ambiguous (matches more than one category), list the matches with their

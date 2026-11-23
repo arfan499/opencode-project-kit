@@ -1,7 +1,6 @@
 ---
 description: "Enable an MCP server, skill, or plugin in this project's local config (adds it back after the lean default)"
-agent: build
-subtask: false
+subagent: false
 ---
 Enable ONE capability in the CURRENT project's `.opencode/opencode.jsonc` (or root
 `opencode.jsonc`) without touching global config.

@@ -1,7 +1,6 @@
 ---
 description: "Audit this project's .opencode setup: config validity, policy order, dead allows, token cost (/project-doctor)"
-agent: build
-subtask: false
+subagent: false
 ---
 READ-ONLY audit. Change nothing unless the user asks after seeing the report.
 
@@ -33,8 +32,9 @@ READ-ONLY audit. Change nothing unless the user asks after seeing the report.
    Also flag a briefing over 80 lines (the cap is what keeps the auto-load cheap).
 6. `AGENTS.md` must contain the "Session memory — AUTOMATIC" block; if missing, call it a stale
    project and note that an older scaffold wrote the passive version.
-7. ALWAYS-ON + INVENTORY: `opencode-mem`, `opencode-swarm` and `@tarquinen/opencode-dcp` must
-   each have an `allow` here (the persistent baseline) — flag a missing one as a regression.
+7. ALWAYS-ON + INVENTORY: `opencode-mem` and `@tarquinen/opencode-dcp` must each have an `allow`
+   here (the persistent baseline) — flag a missing one as a regression. `opencode-swarm` must NOT
+   appear anywhere (policies, AVAILABLE.md, plugin lists): flag it as a regression if it does.
    `.opencode/AVAILABLE.md`
    must exist and mention every capability that has an `allow`; a stale inventory date or a
    capability missing from it means the project is working blind — flag it.

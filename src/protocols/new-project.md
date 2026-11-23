@@ -1,7 +1,6 @@
 ---
 description: "Scaffold a lean project-local OpenCode config: interview, then write .opencode/opencode.jsonc + AGENTS.md"
-agent: build
-subtask: false
+subagent: false
 ---
 You are scaffolding **project-local** OpenCode config for a NEW project. Nothing global is
 modified.
@@ -10,10 +9,9 @@ Core principles:
 - **Token-lean baseline**: everything optional is OFF unless the user picks it.
 - **Never blind**: the project is told exactly what this computer has (`.opencode/AVAILABLE.md`)
   and may take what it needs, on demand, without silently working around a missing tool.
-- **Persistent essentials**: `opencode-mem` (memory), `opencode-swarm` (agents/orchestration) and
-  `@tarquinen/opencode-dcp` (context compression / compaction — keeps long sessions under the
-  token limit) are ALWAYS ON in every project. They are never part of the interview and are not
-  removed.
+- **Persistent essentials**: `opencode-mem` (memory) and `@tarquinen/opencode-dcp` (context
+  compression / compaction — keeps long sessions under the token limit) are ALWAYS ON in every
+  project. They are never part of the interview and are not removed.
 
 STEP 0 — GUARD
 - ROOT = current working directory.
@@ -25,7 +23,7 @@ STEP 1 — DISCOVER (read-only; reused by STEP 4)
 - Collect the union of plugin entries. Policy resource names:
   - absolute-path plugins -> use the path exactly as written (normalize `\` to `/`)
   - npm plugins -> the **unversioned** name (strip `@latest`/`@x.y.z`), e.g.
-    `opencode-mem`, `@tarquinen/opencode-dcp`, `opencode-swarm`, `opencode-parser`
+    `opencode-mem`, `@tarquinen/opencode-dcp`, `opencode-parser`
 - Collect MCP server names (e.g. `rea`) from `mcp` in either file.
 - Add the PROJECT-LOCAL MCP registry too (servers deliberately not global — currently
   `kitesurf`, definition in `project-add.md` step 3b): still offered in the interview, but
@@ -56,7 +54,7 @@ CALL B — "Preset" (one question, `multiple: true`):
 CALL C — "Enable capabilities" (THREE questions in one call, each `multiple: true`).
   Options = the discovered inventory, with everything implied by the chosen preset(s)
   PRE-SELECTED (union, de-duplicated). ALWAYS-ON items are NOT shown as options — mention them
-  in the question text as "(opencode-mem, opencode-swarm and the context-compression plugin
+  in the question text as "(opencode-mem and the context-compression plugin
   @tarquinen/opencode-dcp stay on in every project)".
   1. header "MCP servers"
      options = the MCP registry entries (currently `rea` and `kitesurf`, definitions in
@@ -91,7 +89,6 @@ Use the `write` tool. Shape (omit a category's `deny *` when the user chose "all
   "policies": [
     { "action": "plugin.use", "resource": "*", "effect": "deny" },
     { "action": "plugin.use", "resource": "opencode-mem", "effect": "allow" },
-    { "action": "plugin.use", "resource": "opencode-swarm", "effect": "allow" },
     { "action": "plugin.use", "resource": "@tarquinen/opencode-dcp", "effect": "allow" },
     /* one allow per kept plugin, resource = exact name from STEP 1 */
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
@@ -110,7 +107,7 @@ Use the `write` tool. Shape (omit a category's `deny *` when the user chose "all
 }
 
 Hard rules:
-- The ALWAYS-ON allows (`opencode-mem`, `opencode-swarm`, `@tarquinen/opencode-dcp`) are written
+- The ALWAYS-ON allows (`opencode-mem`, `@tarquinen/opencode-dcp`) are written
   FIRST, before any optional plugin allow, and are never conditioned on the interview.
 - A chosen MCP server that is NOT in the global `mcp` block must be DEFINED here (`type`,
   `command`, `timeout`, `enabled`) using the registry in `project-add.md` step 3b, because a
@@ -139,7 +136,7 @@ Generate from STEP 1, one line per capability, `[on]` or `[off]`, short purpose 
 # AVAILABLE CAPABILITIES (global inventory, <ISO date>)
 Everything below is installed on this machine. `[on]` = enabled in this project.
 To enable one: `/project-add <name>`. To disable: `/project-remove <name>`.
-Always on, never removed: `opencode-mem`, `opencode-swarm`, `@tarquinen/opencode-dcp`.
+Always on, never removed: `opencode-mem`, `@tarquinen/opencode-dcp`.
 
 ## MCP servers
 - [dormant] rea - reverse engineering (~255 tools, very heavy)
@@ -150,7 +147,6 @@ Activate with `/project-mcp on <name>`; deactivate with `/project-mcp off <name>
 
 ## Plugins
 - [on]  opencode-mem — cross-session memory (ALWAYS ON)
-- [on]  opencode-swarm — agents / orchestration (ALWAYS ON)
 - [on]  @tarquinen/opencode-dcp — context compression / compaction (ALWAYS ON)
 - [off] C:/.../oh-my-embedded-v2 — embedded tooling
 
@@ -176,7 +172,7 @@ Never put the same depth in both: the briefing answers "where are we", the histo
 "why and how", and it is the recovery source after context loss or compaction.
 
 STEP 6 — WRITE PROJECT `AGENTS.md`
-Short file: project name/description/stack; "Always on" (`opencode-mem`, `opencode-swarm`,
+Short file: project name/description/stack; "Always on" (`opencode-mem`,
 `@tarquinen/opencode-dcp`);
 "Enabled capabilities" (the optional allows); "Disabled by default (run `/project-add <name>`
 to enable)"; the user's always-on instructions; plus:
@@ -198,8 +194,9 @@ to enable)"; the user's always-on instructions; plus:
   need.
 - Enable only what you are about to use. When something stops being useful, offer
   `/project-remove <name>`.
-- `opencode-mem`, `opencode-swarm` and `@tarquinen/opencode-dcp` are always on and are not
-  removed without explicit insistence from the user.
+- `opencode-mem` and `@tarquinen/opencode-dcp` are always on and are not removed without
+  explicit insistence from the user. `opencode-swarm` is permanently removed (see the global
+  AGENTS.md LOCKED OUT block) — never include it in a generated project.
 
 ## Session memory — AUTOMATIC (never wait to be asked)
 - SESSION START: `.opencode/PROGRESS.md` is auto-loaded; open with one line confirming the
@@ -229,7 +226,7 @@ to enable)"; the user's always-on instructions; plus:
   then `/project-doctor`.
 
 STEP 7 — REPORT
-Print the on/off summary (and the three always-on items), state that config hot-reloads (no
+Print the on/off summary (and the two always-on items), state that config hot-reloads (no
 restart needed), that `.opencode/AVAILABLE.md` holds the full inventory and the agent may enable
 what it needs with one line of notice, explain the two memory files (`.opencode/PROGRESS.md` =
 auto-loaded briefing, capped at 80 lines, costs tokens every session; `.opencode/PROGRESS-FULL.md`
@@ -241,8 +238,9 @@ committing `.opencode/` to git so memory travels with the repo, and list the com
 global capabilities), `/project-add`, `/project-remove`.
 
 ALWAYS-ON (not a preset; written into every project; edit here to change the baseline)
-- plugins: opencode-mem (cross-session memory), opencode-swarm (agents / orchestration),
+- plugins: opencode-mem (cross-session memory),
   @tarquinen/opencode-dcp (context compression - compacts long sessions automatically)
+  (opencode-swarm was removed 2026-11-23 at the user's request; never add it back)
 - MCP servers are never part of the baseline: every MCP installed in future is added to the
   global config as a DORMANT definition (`"enabled": false`) plus one entry in the registry in
   `commands/project-mcp.md`, and is activated per task with `/project-mcp on <name>`.

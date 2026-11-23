@@ -140,8 +140,7 @@ dormant global definition stays behind as the catalogue, so a disabled server is
 command away. `/project-mcp on <name> --global` flips it everywhere instead, and warns.
 
 **Always on** in every project (not a choice, and `/project-remove` refuses them):
-`opencode-mem` (cross-session memory), `opencode-swarm` (agents/orchestration),
-`@tarquinen/opencode-dcp` (context compression).
+`opencode-mem` (cross-session memory), `@tarquinen/opencode-dcp` (context compression).
 
 ### Presets
 

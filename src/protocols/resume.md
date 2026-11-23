@@ -1,7 +1,6 @@
 ---
 description: "Resume work from project memory after a model or session switch"
-agent: build
-subtask: false
+subagent: false
 ---
 1. Read `.opencode/PROGRESS.md`. If it is missing, say so once and offer `/init`; stop.
    Note whether `.opencode/PROGRESS-FULL.md` exists — it is the detailed backup.

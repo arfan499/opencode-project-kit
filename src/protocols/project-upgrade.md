@@ -1,7 +1,6 @@
 ---
 description: "Re-sync this project with the global inventory: offer newly installed capabilities, flag dead ones (/project-upgrade)"
-agent: build
-subtask: false
+subagent: false
 ---
 Your global inventory grows (new plugins, skills, MCP servers get installed). This command
 reconciles ONE project with it. Read-only until the user picks.
@@ -15,9 +14,10 @@ reconciles ONE project with it. Read-only until the user picks.
    as part of an upgrade: MCPs are activated per task with `/project-mcp on <name>`, never
    added to a project's long-lived allows.
 2. Read this project's `policies`. Compute two sets:
-   - ALWAYS-ON = `opencode-mem`, `opencode-swarm`, `@tarquinen/opencode-dcp`: never offered as
-     NEW, never proposed for removal. Report them as one fixed line, and if any lacks its `allow`
-     here, offer to restore it — they are the persistent baseline.
+   - ALWAYS-ON = `opencode-mem`, `@tarquinen/opencode-dcp`: never offered as NEW, never proposed
+     for removal. Report them as one fixed line, and if either lacks its `allow` here, offer to
+     restore it — they are the persistent baseline. `opencode-swarm` is permanently removed and
+     must never be listed as NEW, offered, restored or installed.
    - NEW  = available globally, NOT enabled here, and NOT already present as an allow
    - DEAD = enabled here but no longer exists globally (plugin deleted, skill removed, server
             renamed) — see the RESOURCE EXISTENCE rules in

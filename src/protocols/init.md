@@ -1,7 +1,6 @@
 ---
 description: "Initialise persistent model-switch-safe project memory (/init)"
-agent: build
-subtask: false
+subagent: false
 ---
 Initialise durable project memory in the CURRENT directory so ANY model can resume cold.
 Two files, two jobs: a small auto-loaded briefing and a complete detailed history as backup.
@@ -99,8 +98,8 @@ STEP 4 — WIRE AUTO-LOAD
     `"enabled": false` (zero tokens). An enabled one costs tokens in every request. Need one?
     `/project-mcp on <name>`, do the work, then `/project-mcp off <name>` before you report
     the task done.
-  - `opencode-mem`, `opencode-swarm` and `@tarquinen/opencode-dcp` are always on and are not
-    removed without explicit insistence from the user.
+  - `opencode-mem` and `@tarquinen/opencode-dcp` are always on and are not removed without
+    explicit insistence from the user. `opencode-swarm` is permanently removed — never add it.
 
 STEP 5 — REPORT
 - List created vs. modified paths, confirm config hot-reloads (no restart), and show the

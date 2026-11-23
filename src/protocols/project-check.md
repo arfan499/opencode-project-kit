@@ -1,7 +1,6 @@
 ---
 description: "Run this project's own verification chain serially: typecheck -> lint -> test (/project-check)"
-agent: build
-subtask: false
+subagent: false
 ---
 Run this project's checks in a fixed order and report a short pass/fail table. Never invent a
 command that the project does not define.

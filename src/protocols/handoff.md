@@ -1,7 +1,6 @@
 ---
 description: "Write a model-switch handoff into PROGRESS.md + PROGRESS-FULL.md before changing models"
-agent: build
-subtask: false
+subagent: false
 ---
 Prepare this project so a DIFFERENT model can continue from cold with zero guesswork.
 Do NOT change any source code.

@@ -1,7 +1,6 @@
 ---
 description: "Activate or deactivate an MCP server on demand — keep it out of the token bill until a task needs it"
-agent: build
-subtask: false
+subagent: false
 ---
 
 # /project-mcp — MCP servers on demand
