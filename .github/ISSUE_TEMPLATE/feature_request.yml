@@ -1,0 +1,41 @@
+name: Feature or protocol idea
+description: A capability, a policy pattern, or a change to one of the bundled command protocols.
+title: "[idea] "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: kind
+    attributes:
+      label: What kind of change?
+      options:
+        - New bundled command
+        - Change to an existing protocol
+        - Token / policy behaviour
+        - Project memory behaviour
+        - Packaging, docs, or discoverability
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem does this solve?
+      description: Describe the situation where the current behaviour is wrong or expensive, not the solution.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behaviour
+      description: What should happen instead? If it changes a protocol, sketch the new instruction text.
+    validations:
+      required: true
+
+  - type: textarea
+    id: cost
+    attributes:
+      label: Token or maintenance cost
+      description: Does this add a schema, an instruction block, or a per-request rule? Say what it costs.
+    validations:
+      required: false

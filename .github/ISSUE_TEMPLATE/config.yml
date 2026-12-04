@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: OpenCode documentation
+    url: https://opencode.ai/docs
+    about: Plugin API, config format, policies, and MCP setup are documented upstream.
+  - name: Security report
+    url: https://github.com/arfan499/opencode-project-kit/security/advisories/new
+    about: Report a vulnerability privately — never as a public issue.

@@ -1,10 +1,11 @@
 {
   "name": "opencode-project-kit",
   "version": "0.1.0",
-  "description": "Lean, opt-in per-project scaffolding for OpenCode V2: /project_new, /project-add, /project-remove, /project-mcp, and an automatic two-file project memory that survives model switches.",
+  "description": "OpenCode V2 plugin for lean per-project setup: scaffold opencode.jsonc + AGENTS.md, keep MCP servers dormant, and give every project a two-file memory that survives model switches and context compaction.",
   "scripts": {
     "sync": "node scripts/sync-protocols.mjs",
-    "check": "node scripts/sync-protocols.mjs --check"
+    "check": "node scripts/sync-protocols.mjs --check",
+    "ci": "node scripts/validate.mjs"
   },
   "repository": {
     "type": "git",
@@ -13,10 +14,25 @@
   "keywords": [
     "opencode",
     "opencode-plugin",
+    "opencode-v2",
+    "opencode-ai",
+    "ai-coding-agent",
+    "ai-agent",
+    "coding-agent",
     "project-scaffold",
+    "project-memory",
+    "session-memory",
+    "context-engineering",
+    "context-management",
+    "token-optimization",
+    "agents-md",
     "agents",
-    "memory",
-    "context"
+    "mcp",
+    "model-context-protocol",
+    "slash-commands",
+    "prompts",
+    "developer-tools",
+    "cli"
   ],
   "type": "module",
   "bugs": {
@@ -24,9 +40,15 @@
   },
   "homepage": "https://github.com/arfan499/opencode-project-kit#readme",
   "license": "MIT",
-  "author": "Arfan Mahmood",
+  "author": {
+    "name": "Arfan Mahmood",
+    "url": "https://github.com/arfan499"
+  },
   "engines": {
     "node": ">=20"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "exports": "./src/index.ts",
   "files": [
