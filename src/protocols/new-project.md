@@ -6,7 +6,9 @@ You are scaffolding **project-local** OpenCode config for a NEW project. Nothing
 modified.
 
 Core principles:
-- **Token-lean baseline**: everything optional is OFF unless the user picks it.
+- **Token-lean baseline**: everything optional is OFF unless the user picks it — with ONE
+  deliberate exception: EVERY skill is always allowed (see STEP 3), so no agent ever has to ask
+  for a skill that is already installed.
 - **Never blind**: the project is told exactly what this computer has (`.opencode/AVAILABLE.md`)
   and may take what it needs, on demand, without silently working around a missing tool.
 - **Persistent essentials**: `opencode-mem` (memory) and `@tarquinen/opencode-dcp` (context
@@ -28,18 +30,28 @@ STEP 1 — DISCOVER (read-only; reused by STEP 4)
 - Add the PROJECT-LOCAL MCP registry too (servers deliberately not global — currently
   `kitesurf`, definition in `project-add.md` step 3b): still offered in the interview, but
   written into the project config as a definition, not just an allow.
-- Collect skill IDs from TWO places:
-  - `~/.config/opencode/skills/` — core skills, auto-visible in EVERY project (small set).
-  - `~/.config/opencode/skill-packs/` — pack skills, NOT auto-visible anywhere; they cost zero
-    tokens until a project asks for them. This is where the bulk lives (62 gstack-*, etc.).
+- Collect skill IDs from THREE places (all of them are ALWAYS enabled in a scaffolded project):
+  - `~/.config/opencode/skills/` — core skills, auto-discovered globally by OpenCode.
+  - `~/.agents/skills/` — the machine-wide agent-skills library (186 skills), auto-discovered
+    globally as an OpenCode compatibility source. No config needed; just count them.
+  - `~/.config/opencode/skill-packs/` — pack skills (66 top-level: gstack-*, karpathy-guidelines,
+    reverse-engineer-anything, plus the `FpgaSkills` grouping whose 14 nested skills duplicate
+    the core FPGA ones). NOT auto-discovered; they become visible when the project config lists
+    the single parent path in `skills` (see STEP 3). Its nested `SKILL.md` dirs are found by
+    OpenCode's grouping-directory discovery.
+  Deduplicate by skill ID when building the inventory: identical IDs across sources resolve by
+  source precedence (the later source wins: `.agents/skills` < `~/.config/opencode/skills` <
+  explicit project `skills` paths).
   Note: skills bundled by plugins are controlled by their plugin, not listed here.
 - Presets are defined inline in the PERSISTENT PRESETS table at the bottom of this file; they
   drive CALL B. ALWAYS-ON items are defined in the ALWAYS-ON table and are not offered.
 
 STEP 2 — INTERVIEW (use the `question` tool; selections, not open-ended text)
-Never ask "which skills do you want?" as free text. SHOW every discovered item as a selectable
-option. Use at most FOUR `question` tool calls, and echo the merged picks back as a checklist
-before writing any file.
+Never ask "which skills do you want?" as free text — and never ask it at all: skills are on
+demand (STEP 3 writes `skill.use *` = deny), so the agent enables one when a task needs it. SHOW
+every discovered plugin/MCP capability
+as a selectable option. Use at most FOUR `question` tool calls, and echo the merged picks back
+as a checklist before writing any file.
 
 CALL A — "Project basics" (one question):
   header: "Project"
@@ -51,11 +63,11 @@ CALL B — "Preset" (one question, `multiple: true`):
   options = one per entry in the PERSISTENT PRESETS table at the bottom of this file
   (label = preset name, description = its description). Default: none.
 
-CALL C — "Enable capabilities" (THREE questions in one call, each `multiple: true`).
+CALL C — "Enable capabilities" (TWO questions in one call, each `multiple: true`).
   Options = the discovered inventory, with everything implied by the chosen preset(s)
   PRE-SELECTED (union, de-duplicated). ALWAYS-ON items are NOT shown as options — mention them
   in the question text as "(opencode-mem and the context-compression plugin
-  @tarquinen/opencode-dcp stay on in every project)".
+  @tarquinen/opencode-dcp stay on in every project, and all skills stay enabled)".
   1. header "MCP servers"
      options = the MCP registry entries (currently `rea` and `kitesurf`, definitions in
      `commands/project-mcp.md`), each with a one-line description and its approximate tool
@@ -63,17 +75,13 @@ CALL C — "Enable capabilities" (THREE questions in one call, each `multiple: t
      zero tokens); each enabled one injects its whole tool schema into every request, so it
      is activated per task, not kept on for the project's lifetime. Say this in the question
      text and pre-select nothing.
-  2. header "Skills"
-     options = every skill ID under `~/.config/opencode/skills/` AND every pack under
-     `~/.config/opencode/skill-packs/`. Label pack entries `[pack]` so the user knows they
-     are opt-in and cost nothing until ticked. If a family exceeds ~8 entries, add one grouped
-     option "<family>-* (all)" (e.g. "gstack-* (all)") plus the notable standalone ones
-     (e.g. karpathy-guidelines, reverse-engineer-anything). Core skills are pre-selected;
-     pack skills are NOT pre-selected.
-  3. header "Plugins" (always-on ones excluded)
+  2. header "Plugins" (always-on ones excluded)
      options = every remaining discovered plugin. In each option description state what it
      adds and what it costs: opencode-parser = ..., oh-my-embedded-v2 /
      opencode-embedded-plugin = embedded tooling, security-guidance = security reminders.
+  SKILLS ARE NOT A QUESTION. Tell the user in one line that all discovered skills (core,
+  `.agents/skills`, and every skill pack) are discoverable and can be switched on per task — no
+  path edit is needed.
 
 CALL D — "Model + instructions" (two questions in one call):
   1. header "Model" — options: "Keep global default" plus the provider/model pairs found in
@@ -82,7 +90,8 @@ CALL D — "Model + instructions" (two questions in one call):
      (e.g. "use bun", "Windows", coding style)
 
 STEP 3 — WRITE `.opencode/opencode.jsonc`
-Use the `write` tool. Shape (omit a category's `deny *` when the user chose "all"):
+Use the `write` tool. Shape (omit a plugin/mcp `deny *` when the user chose "all"; the skills
+category always begins with its own `deny *`, because skills are on demand):
 
 {
   "$schema": "https://opencode.ai/config.json",
@@ -94,11 +103,11 @@ Use the `write` tool. Shape (omit a category's `deny *` when the user chose "all
     { "action": "mcp.use", "resource": "*", "effect": "deny" },
     /* one allow per chosen MCP server */
     { "action": "skill.use", "resource": "*", "effect": "deny" }
-    /* one allow per chosen skill id */
+    /* one allow per skill in use — start with none; the agent enables on demand */
   ],
   "instructions": [".opencode/PROGRESS.md"],
   "skills": [
-    "C:/Users/Arfan Mahmood/.config/opencode/skill-packs/gstack-qa"
+    "C:/Users/Arfan Mahmood/.config/opencode/skill-packs"
   ],
   "mcp": {
     /* ONLY servers that are not declared globally (e.g. kitesurf) */
@@ -109,6 +118,15 @@ Use the `write` tool. Shape (omit a category's `deny *` when the user chose "all
 Hard rules:
 - The ALWAYS-ON allows (`opencode-mem`, `@tarquinen/opencode-dcp`) are written
   FIRST, before any optional plugin allow, and are never conditioned on the interview.
+- SKILLS ARE ON DEMAND: write `{ "action": "skill.use", "resource": "*", "effect": "deny" }` and
+  no per-skill allows at scaffold time. An enabled skill costs one advertised line on every
+  request, so one is switched on when a task needs it and off again when the task ends. Never
+  write a per-skill `deny` (absence of an allow is the off state) and never ask which skills the
+  project wants — the inventory answers that.
+- The `skills` array ALWAYS contains exactly one entry, the parent folder
+  `C:/Users/Arfan Mahmood/.config/opencode/skill-packs`, so every pack skill is discoverable once
+  enabled. `~/.config/opencode/skills/` and `~/.agents/skills/` are auto-discovered globally and
+  need no path here. Never list individual skill directories; the parent covers all of them.
 - A chosen MCP server that is NOT in the global `mcp` block must be DEFINED here (`type`,
   `command`, `timeout`, `enabled`) using the registry in `project-add.md` step 3b, because a
   policy `allow` cannot conjure a server that no config declares. If it has a companion
@@ -117,13 +135,9 @@ Hard rules:
 - Omit the whole `mcp` key when no project-local server was chosen.
 - Final optional set = union of the chosen preset entries + the interview selections
   (de-duplicated) before writing any `allow`.
-- Each `deny *` MUST precede its `allow` lines (within a file, last match wins).
-- If a grouped option such as `gstack-* (all)` was chosen, EXPAND it into one explicit
-  `allow` statement per matching skill ID — do not rely on wildcards for `skill.use`.
+- Each `deny *` MUST precede its `allow` lines (within a file, last match wins) — including the
+  skills category, where the `deny *` comes first and any per-skill allow follows it.
 - NEVER add plugin/mcp/skill denies to the GLOBAL config - a project cannot lift a global deny.
-- `skills` lists ABSOLUTE paths to the picked pack directories (only pack picks; core skills
-  under `skills/` are already visible and need no path). OMIT the whole `skills` key when the
-  user picked no pack skills. One path per picked skill directory, never a parent folder.
 - Valid JSON only (no comments); prefer clean JSON for safety.
 
 STEP 4 — WRITE `.opencode/AVAILABLE.md` (capability inventory)
@@ -151,9 +165,24 @@ Activate with `/project-mcp on <name>`; deactivate with `/project-mcp off <name>
 - [off] C:/.../oh-my-embedded-v2 — embedded tooling
 
 ## Skills
-- [on]  gstack-review — pre-landing diff review
-- [off] gstack-ios-* (5): ios-qa, ios-fix, ios-design-review, ios-sync, ios-clean
-- [off] karpathy-guidelines — ...
+Everything here is [on] — all skills are enabled. Two globally auto-discovered sources need no
+project config (`~/.config/opencode/skills/` core and `~/.agents/skills/` agent-skills library);
+packs come from the single `skills` path in the project config. Invoke any by ID with the
+`skill` tool; skills bundled by plugins are listed under those plugins instead.
+
+### Core (`~/.config/opencode/skills`, N)
+- [on]  fpga-dev-lifecycle — ...
+- [on]  esp32 — ...
+
+### Agent library (`~/.agents/skills`, N)
+- [on]  architecture-patterns — ...
+- [on]  api-design-principles, auth-implementation-patterns, ... (compress long families)
+
+### Packs (`~/.config/opencode/skill-packs`, N)
+- [on]  gstack-* (62): gstack-qa, gstack-review, ... — grouped
+- [on]  karpathy-guidelines — ...
+- [on]  reverse-engineer-anything — ...
+- [on]  FpgaSkills/* (14) — same IDs as the core FPGA skills; the pack copy wins by precedence
 
 Keep families compressed as `name-* (n): a, b, c` so the file stays readable. This file is
 regenerated by `/project-upgrade` and kept in sync by `/project-add` and `/project-remove`.
@@ -183,6 +212,11 @@ to enable)"; the user's always-on instructions; plus:
 - Never conclude "not available" without checking that file first.
 
 ## Capabilities - AUTOMATIC
+- EVERY SKILL IS ENABLED. All skills from `~/.config/opencode/skills/`, `~/.agents/skills/`,
+  and every pack in `~/.config/opencode/skill-packs/` are already allowed for every agent and
+  subagent in this project. Before improvising a procedure, check `.opencode/AVAILABLE.md` for a
+  skill that already covers it and load it with the `skill` tool by ID. Never ask the user to
+  enable a skill and never run `/project-add` for one.
 - NEVER WORK BLIND OR DEGRADED: if a task would clearly go better with a capability that is
   `[off]`, say so in ONE line, name it from `.opencode/AVAILABLE.md`, enable it with
   `/project-add <name>`, and continue. Announcing and enabling beats silently substituting.
@@ -227,8 +261,10 @@ to enable)"; the user's always-on instructions; plus:
 
 STEP 7 — REPORT
 Print the on/off summary (and the two always-on items), state that config hot-reloads (no
-restart needed), that `.opencode/AVAILABLE.md` holds the full inventory and the agent may enable
-what it needs with one line of notice, explain the two memory files (`.opencode/PROGRESS.md` =
+restart needed), that skills are on demand — the project starts with none enabled and the agent
+switches one on when a task needs it, then removes it — that
+`.opencode/AVAILABLE.md` holds the full inventory, that MCP servers are the only thing an agent
+enables mid-task with one line of notice, explain the two memory files (`.opencode/PROGRESS.md` =
 auto-loaded briefing, capped at 80 lines, costs tokens every session; `.opencode/PROGRESS-FULL.md`
 = detailed history, zero cost until read, used to recover missing context), that deleting
 `.opencode/` resets the project, advise
@@ -241,35 +277,31 @@ ALWAYS-ON (not a preset; written into every project; edit here to change the bas
 - plugins: opencode-mem (cross-session memory),
   @tarquinen/opencode-dcp (context compression - compacts long sessions automatically)
   (opencode-swarm was removed 2026-11-23 at the user's request; never add it back)
+- skills: ON DEMAND — `skill.use *` deny plus one allow per skill in use (normally none at
+  scaffold time), and the `skill-packs` parent path. Never gated by the interview; the agent
+  enables one when a task needs it and removes the allow when the task ends.
 - MCP servers are never part of the baseline: every MCP installed in future is added to the
   global config as a DORMANT definition (`"enabled": false`) plus one entry in the registry in
   `commands/project-mcp.md`, and is activated per task with `/project-mcp on <name>`.
 
 PERSISTENT PRESETS (edit this table to change presets; keys are offered in CALL B)
+Presets select ONLY MCP servers and plugins: skills are on demand, so the skill lines below are
+suggestions the agent enables per task, not switches.
 - web       | Web / frontend / full-stack (browser + QA + design + ship)
             | mcp: kitesurf
-            | skills: gstack-browse, gstack-qa, gstack-qa-only, gstack-review, gstack-verify,
-                      gstack-ship, gstack-design-review, gstack-design-html, gstack-benchmark,
-                      gstack-health, karpathy-guidelines
             | plugins: (none)
 - python    | Python services / scripts / data
             | mcp: (none)
-            | skills: karpathy-guidelines
             | plugins: (none)
 - embedded  | Embedded firmware / PCB / hardware
             | mcp: (none)
-            | skills: (none — comes from the plugins below)
             | plugins: C:/Users/Arfan Mahmood/.config/opencode-plugins/oh-my-embedded-v2,
                        C:/Users/Arfan Mahmood/.config/opencode-plugins/opencode-embedded-plugin
 - ios       | iOS / SwiftUI apps (device QA, fix, design review)
             | mcp: (none)
-            | skills: gstack-ios-qa, gstack-ios-fix, gstack-ios-design-review, gstack-ios-sync,
-                      gstack-ios-clean
             | plugins: (none)
 - docs      | Documentation / writing / release notes / PDF
             | mcp: (none)
-            | skills: gstack-document-generate, gstack-document-release, gstack-make-pdf,
-                      gstack-write-skill, karpathy-guidelines
             | plugins: (none)
 
 $ARGUMENTS

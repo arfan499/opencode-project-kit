@@ -1,5 +1,5 @@
 ---
-description: "Enable an MCP server, skill, or plugin in this project's local config (adds it back after the lean default)"
+description: "Enable an MCP server, skill, or plugin in this project's local config (skills are on demand)"
 subagent: false
 ---
 Enable ONE capability in the CURRENT project's `.opencode/opencode.jsonc` (or root
@@ -12,18 +12,21 @@ run this, and continue. Never silently work around a missing capability.
 1. Read the project config. If neither file exists, tell the user to run `/new-project` first.
 2. If `$ARGUMENTS` is empty, read `.opencode/AVAILABLE.md` when it exists; otherwise discover what
    is globally available (plugins from `~/.config/opencode/opencode.json(c)`, MCP server names,
-   skill IDs under `~/.config/opencode/skills/`) and ask which single item to enable.
+   skill IDs under `~/.config/opencode/skills/`, `~/.agents/skills/` and
+   `~/.config/opencode/skill-packs/`) and ask which single item to enable.
 3. Enable it: ensure an `allow` statement for that exact resource exists AFTER the
    category's `deny *` line, and remove any explicit `deny` for that exact resource.
    - plugin resource: absolute path as written (forward slashes) or unversioned npm name
    - mcp resource: server name
-   - skill resource: skill id
-   - skill resource that lives in `~/.config/opencode/skill-packs/`: it is NOT auto-visible,
-     so an allow alone does nothing. Also append its absolute directory to the project
-     config's `skills` array:
-     `"skills": ["C:/Users/Arfan Mahmood/.config/opencode/skill-packs/<name>"]`
-     (create the key if absent; one path per skill, never a parent folder).
-     Core skills under `skills/` are already visible everywhere - allow only, no path.
+   - skill resource: SKILLS ARE ON DEMAND. The project carries
+     `{ "action": "skill.use", "resource": "*", "effect": "deny" }` plus one `allow` per skill in
+     use. Enabling one means adding `{ "action": "skill.use", "resource": "<skill-id>",
+     "effect": "allow" }` AFTER that `deny *` line, and confirming the `skills` array contains
+     `.../skill-packs` when the skill is a pack. Report it as enabled until the task ends: the
+     agent then removes the line again. A per-skill `deny` is not the off state and must not be
+     written for a skill that is merely not in use.
+     Skills live in `~/.config/opencode/skills/`, `~/.agents/skills/`, or
+     `~/.config/opencode/skill-packs/`.
 3b. MCP SERVERS ARE DORMANT UNTIL NEEDED. Every server is defined in the global config with
    `"enabled": false`, so it is known and lists at zero token cost; an enabled one injects its
    whole tool schema into every request.
