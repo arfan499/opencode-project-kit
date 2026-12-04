@@ -84,16 +84,15 @@ project memory (`PROGRESS.md` + `PROGRESS-FULL.md`) that survives model switchin
 
 **OpenCode V2** and **Node.js 20+** are required.
 
-Add the plugin to **one** OpenCode config — global (`~/.config/opencode/opencode.jsonc`) if you
-want it everywhere, or a project config if you only want it there:
+### From GitHub (works today)
 
-```jsonc
-{
-  "plugins": ["opencode-project-kit"]
-}
+```sh
+opencode plugin add github:arfan499/opencode-project-kit
 ```
 
-From a local checkout instead of npm:
+That is the OpenCode CLI plugin manager, so it installs globally; every project then has the
+commands available. To keep the plugin to **one** project, add it to that project's
+`.opencode/opencode.jsonc` (or root `opencode.jsonc`) instead:
 
 ```jsonc
 {
@@ -101,7 +100,18 @@ From a local checkout instead of npm:
 }
 ```
 
-Config reloads on save — no restart.
+### From npm
+
+Once the package is published, a bare name is enough in any config:
+
+```jsonc
+{
+  "plugins": ["opencode-project-kit"]
+}
+```
+
+Config reloads on save — no restart. If you already keep the same protocol files in
+`~/.config/opencode/commands/`, see coexistence below; nothing is registered twice.
 
 ### Coexistence with your global commands
 
